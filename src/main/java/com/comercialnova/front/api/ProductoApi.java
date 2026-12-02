@@ -2,7 +2,6 @@ package com.comercialnova.front.api;
 
 import com.comercialnova.front.modelo.MovimientoInventario;
 import com.comercialnova.front.modelo.Producto;
-import com.comercialnova.front.modelo.ProductoEdicion;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -26,19 +25,14 @@ public class ProductoApi {
         return cliente.llamar(() -> cliente.rest().getForObject("/api/productos/{id}", Producto.class, id));
     }
 
-    public void actualizar(Long id, ProductoEdicion datos) {
-        cliente.llamar(() -> {
-            cliente.rest().put("/api/productos/{id}", datos, id);
-            return null;
-        });
-    }
-
-    public MovimientoInventario ingresar(Long id, int cantidad, String motivo) {
+    public MovimientoInventario mover(Long id, String tipo, int cantidad, String motivo, Long version) {
         Map<String, Object> cuerpo = new HashMap<>();
+        cuerpo.put("tipo", tipo);
         cuerpo.put("cantidad", cantidad);
         cuerpo.put("motivo", motivo);
+        cuerpo.put("version", version);
         return cliente.llamar(() -> cliente.rest().postForObject(
-                "/api/productos/{id}/ingresos", cuerpo, MovimientoInventario.class, id));
+                "/api/productos/{id}/movimientos", cuerpo, MovimientoInventario.class, id));
     }
 
     public List<MovimientoInventario> movimientos(Long id) {

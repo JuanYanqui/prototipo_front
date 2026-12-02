@@ -3,14 +3,13 @@ package com.comercialnova.front.beans.inventario;
 import com.comercialnova.front.api.ApiException;
 import com.comercialnova.front.api.ProductoApi;
 import com.comercialnova.front.core.CtrTemplate;
-import org.primefaces.PrimeFaces;
 import com.comercialnova.front.modelo.MovimientoInventario;
 import com.comercialnova.front.modelo.Producto;
-import com.comercialnova.front.modelo.ProductoEdicion;
 import java.util.Collections;
 import java.util.List;
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
+import org.primefaces.PrimeFaces;
 import org.springframework.stereotype.Component;
 
 @Component("CtrInventarioProductos")
@@ -20,11 +19,11 @@ public class CtrInventarioProductos extends CtrTemplate {
     private final transient ProductoApi productoApi;
 
     private List<Producto> productos = Collections.emptyList();
-    private ProductoEdicion edicion;
 
-    private Producto productoIngreso;
-    private Integer cantidadIngreso = 1;
-    private String motivoIngreso;
+    private Producto productoMovimiento;
+    private String tipoMovimiento = "ENTRADA";
+    private Integer cantidadMovimiento = 1;
+    private String motivoMovimiento;
 
     public CtrInventarioProductos(ProductoApi productoApi) {
         super("Inventario de productos");
@@ -44,51 +43,29 @@ public class CtrInventarioProductos extends CtrTemplate {
         }
     }
 
-    public void editar(Producto p) {
-        edicion = ProductoEdicion.de(p);
+    public void prepararMovimiento(Producto p) {
+        productoMovimiento = p;
+        tipoMovimiento = "ENTRADA";
+        cantidadMovimiento = 1;
+        motivoMovimiento = null;
     }
 
-    public void guardar() {
-        try {
-            productoApi.actualizar(edicion.getId(), edicion);
-            Producto actualizado = productoApi.obtener(edicion.getId());
-            edicion = ProductoEdicion.de(actualizado);
-            msgInfo("Producto guardado (nueva version " + actualizado.getVersion() + ")");
-        } catch (ApiException e) {
-            msgError(e.getMessage());
-        }
-        filtrar();
-    }
-
-    public void cancelar() {
-        edicion = null;
-    }
-
-    public boolean isEditando() {
-        return edicion != null;
-    }
-
-    public void prepararIngreso(Producto p) {
-        productoIngreso = p;
-        cantidadIngreso = 1;
-        motivoIngreso = null;
-    }
-
-    public void registrarIngreso() {
-        if (productoIngreso == null || cantidadIngreso == null || cantidadIngreso <= 0) {
+    public void registrarMovimiento() {
+        if (productoMovimiento == null || cantidadMovimiento == null || cantidadMovimiento <= 0) {
             msgWarning("Indique una cantidad mayor a cero");
             return;
         }
         try {
-            MovimientoInventario m = productoApi.ingresar(productoIngreso.getId(), cantidadIngreso, motivoIngreso);
-            msgInfo("Ingreso registrado: " + productoIngreso.getNombre() + " pasa de "
-                    + m.getStockAnterior() + " a " + m.getStockNuevo() + " unidades");
+            MovimientoInventario m = productoApi.mover(productoMovimiento.getId(), tipoMovimiento,
+                    cantidadMovimiento, motivoMovimiento, productoMovimiento.getVersion());
+            msgInfo(("SALIDA".equals(tipoMovimiento) ? "Salida" : "Entrada") + " registrada: "
+                    + productoMovimiento.getNombre() + " pasa de " + m.getStockAnterior() + " a "
+                    + m.getStockNuevo() + " unidades");
             PrimeFaces.current().ajax().addCallbackParam("guardado", true);
-            edicion = null;
+            filtrar();
         } catch (ApiException e) {
             msgError(e.getMessage());
         }
-        filtrar();
     }
 
     public long getTotalBajoMinimo() {
@@ -96,10 +73,11 @@ public class CtrInventarioProductos extends CtrTemplate {
     }
 
     public List<Producto> getProductos() { return productos; }
-    public ProductoEdicion getEdicion() { return edicion; }
-    public Producto getProductoIngreso() { return productoIngreso; }
-    public Integer getCantidadIngreso() { return cantidadIngreso; }
-    public void setCantidadIngreso(Integer cantidadIngreso) { this.cantidadIngreso = cantidadIngreso; }
-    public String getMotivoIngreso() { return motivoIngreso; }
-    public void setMotivoIngreso(String motivoIngreso) { this.motivoIngreso = motivoIngreso; }
+    public Producto getProductoMovimiento() { return productoMovimiento; }
+    public String getTipoMovimiento() { return tipoMovimiento; }
+    public void setTipoMovimiento(String tipoMovimiento) { this.tipoMovimiento = tipoMovimiento; }
+    public Integer getCantidadMovimiento() { return cantidadMovimiento; }
+    public void setCantidadMovimiento(Integer cantidadMovimiento) { this.cantidadMovimiento = cantidadMovimiento; }
+    public String getMotivoMovimiento() { return motivoMovimiento; }
+    public void setMotivoMovimiento(String motivoMovimiento) { this.motivoMovimiento = motivoMovimiento; }
 }

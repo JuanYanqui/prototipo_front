@@ -31,13 +31,11 @@
                 </p:column>
                 <p:column headerText="Mínimo" styleClass="num">#{pr.stockMinimo}</p:column>
                 <p:column headerText="Versión" styleClass="num">#{pr.version}</p:column>
-                <p:column style="width:250px">
+                <p:column style="width:220px">
                     <div class="acciones-fila">
-                        <p:commandButton value="Editar" icon="pi pi-pencil" styleClass="ui-button-secondary"
-                                         actionListener="#{CtrInventarioProductos.editar(pr)}" process="@this" update="@form"/>
-                        <p:commandButton value="Ingreso" icon="pi pi-plus" styleClass="ui-button-success"
-                                         actionListener="#{CtrInventarioProductos.prepararIngreso(pr)}" process="@this"
-                                         update=":frmIngreso" oncomplete="PF('dlgIngreso').show()"/>
+                        <p:commandButton value="Movimiento" icon="pi pi-sort-alt" styleClass="ui-button-success"
+                                         actionListener="#{CtrInventarioProductos.prepararMovimiento(pr)}" process="@this"
+                                         update=":frmMovimiento" oncomplete="PF('dlgMovimiento').show()"/>
                         <p:button value="Kardex" icon="pi pi-list" styleClass="ui-button-outlined"
                                   outcome="/inventario/kardex">
                             <f:param name="productoId" value="#{pr.id}"/>
@@ -45,57 +43,37 @@
                     </div>
                 </p:column>
             </p:dataTable>
-
-            <p:panel header="Editar producto (versión que usted abrió: #{CtrInventarioProductos.edicion.version})"
-                     rendered="#{CtrInventarioProductos.editando}" styleClass="panel-edicion">
-                <div class="formgrid">
-                    <div class="campo ancho-2">
-                        <p:outputLabel for="nombre" value="Nombre"/>
-                        <p:inputText id="nombre" value="#{CtrInventarioProductos.edicion.nombre}"/>
-                    </div>
-                    <div class="campo">
-                        <p:outputLabel for="precio" value="Precio"/>
-                        <p:inputText id="precio" value="#{CtrInventarioProductos.edicion.precio}"/>
-                    </div>
-                    <div class="campo">
-                        <p:outputLabel for="stock" value="Stock"/>
-                        <p:inputText id="stock" value="#{CtrInventarioProductos.edicion.stock}"/>
-                    </div>
-                    <div class="campo">
-                        <p:outputLabel for="stockMinimo" value="Stock mínimo"/>
-                        <p:inputText id="stockMinimo" value="#{CtrInventarioProductos.edicion.stockMinimo}"/>
-                    </div>
-                </div>
-                <p:commandButton value="Guardar" icon="pi pi-save"
-                                 actionListener="#{CtrInventarioProductos.guardar()}" update="@form"/>
-                <p:commandButton value="Cancelar" styleClass="ui-button-secondary" style="margin-left:8px"
-                                 actionListener="#{CtrInventarioProductos.cancelar()}" process="@this" update="@form"/>
-                <p class="nota">Si cambia el stock aquí, quedará registrado como AJUSTE en el Kardex.
-                    Para mercadería que llega, use el botón «Ingreso».</p>
-            </p:panel>
         </h:form>
 
-        <p:dialog header="Ingreso de mercadería" widgetVar="dlgIngreso" modal="true" resizable="false" width="440" responsive="true">
-            <h:form id="frmIngreso">
-                <p class="subtitulo">Producto: <b>#{CtrInventarioProductos.productoIngreso.nombre}</b>
-                    (stock actual #{CtrInventarioProductos.productoIngreso.stock})</p>
+        <p:dialog header="Movimiento de inventario" widgetVar="dlgMovimiento" modal="true" resizable="false" width="460" responsive="true">
+            <h:form id="frmMovimiento">
+                <p class="subtitulo">Producto: <b>#{CtrInventarioProductos.productoMovimiento.nombre}</b>
+                    (stock #{CtrInventarioProductos.productoMovimiento.stock},
+                    versión #{CtrInventarioProductos.productoMovimiento.version})</p>
                 <div class="formgrid dos">
+                    <div class="campo ancho-2">
+                        <p:outputLabel for="tipo" value="Tipo de movimiento"/>
+                        <p:selectOneRadio id="tipo" value="#{CtrInventarioProductos.tipoMovimiento}">
+                            <f:selectItem itemValue="ENTRADA" itemLabel="Entrada (sube el stock)"/>
+                            <f:selectItem itemValue="SALIDA" itemLabel="Salida (baja el stock)"/>
+                        </p:selectOneRadio>
+                    </div>
                     <div class="campo">
-                        <p:outputLabel for="cantidad" value="Cantidad que ingresa"/>
-                        <p:spinner id="cantidad" value="#{CtrInventarioProductos.cantidadIngreso}" min="1"/>
+                        <p:outputLabel for="cantidad" value="Cantidad"/>
+                        <p:spinner id="cantidad" value="#{CtrInventarioProductos.cantidadMovimiento}" min="1"/>
                     </div>
                     <div class="campo ancho-2">
                         <p:outputLabel for="motivo" value="Motivo (opcional)"/>
-                        <p:inputText id="motivo" value="#{CtrInventarioProductos.motivoIngreso}"
-                                     placeholder="Ej. Compra a proveedor" maxlength="200"/>
+                        <p:inputText id="motivo" value="#{CtrInventarioProductos.motivoMovimiento}"
+                                     placeholder="Ej. Compra a proveedor, producto dañado" maxlength="200"/>
                     </div>
                 </div>
                 <div class="pie-dialogo">
-                    <p:commandButton value="Registrar ingreso" icon="pi pi-check"
-                                     actionListener="#{CtrInventarioProductos.registrarIngreso()}" update=":frmListado"
-                                     oncomplete="if (args &amp;&amp; args.guardado) PF('dlgIngreso').hide()"/>
+                    <p:commandButton value="Registrar" icon="pi pi-check"
+                                     actionListener="#{CtrInventarioProductos.registrarMovimiento()}" update=":frmListado"
+                                     oncomplete="if (args &amp;&amp; args.guardado) PF('dlgMovimiento').hide()"/>
                     <p:commandButton value="Cancelar" type="button" styleClass="ui-button-secondary"
-                                     onclick="PF('dlgIngreso').hide()"/>
+                                     onclick="PF('dlgMovimiento').hide()"/>
                 </div>
             </h:form>
         </p:dialog>
